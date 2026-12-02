@@ -16,7 +16,7 @@ from pathlib import Path
 
 import cv2
 
-from pipeline import PerceptionPipeline, display_depth, draw_ego_speed_panel, draw_primary_object_panel
+from pipeline import PerceptionPipeline, display_depth, draw_primary_object_panel
 from run_logging import STATUS_COMPLETE, STATUS_FAILED, STATUS_INTERRUPTED, RunRecorder
 from utils import (
     VideoStream, draw_detections, draw_hud, draw_risk_level_guide, draw_sensor_status_panel,
@@ -164,7 +164,6 @@ def main() -> None:
                 overall_scene_confidence=output.fusion.overall_scene_confidence,
             )
             annotated = draw_primary_object_panel(annotated, output)
-            annotated = draw_ego_speed_panel(annotated, center_x=True)
             thresholds = pipeline.risk_engine.get_weather_adjusted_thresholds(output.weather.label)
             annotated = draw_risk_level_guide(annotated, thresholds)
 
