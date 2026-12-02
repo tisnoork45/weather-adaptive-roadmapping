@@ -1,69 +1,84 @@
 # Weather-Adaptive Road Mapping for Autonomous Vehicles
 
-A computer vision-based system that helps autonomous vehicles understand road conditions and identify potential driving risks under different weather and lighting conditions.
+A camera-based perception system designed to improve road-scene understanding and risk assessment under varying weather and lighting conditions. The system integrates object detection, depth estimation, weather classification, multi-object tracking and weather-adaptive risk analysis using a single forward-facing camera.
 
 ## Overview
 
-The system uses a forward-facing camera to analyze road scenes and adapt its perception according to environmental conditions such as clear weather, fog, and night.
+The project processes video frames to detect and track road users, estimate their distance and relative velocity, calculate Time-to-Collision (TTC), and assess potential driving risks.
 
-It combines object detection, depth estimation, weather classification, and object tracking to provide road-scene information and risk assessment.
+Weather conditions are explicitly incorporated into risk assessment. TTC thresholds are adjusted according to the detected weather, allowing the system to apply more cautious risk levels in challenging conditions such as fog, rain and snow.
 
 ## Key Features
 
-- **Object Detection:** Detects vehicles, pedestrians, and other road objects using YOLO11x.
-- **Depth Estimation:** Estimates the distance of detected objects using Depth Anything V2.
-- **Weather Classification:** Identifies environmental conditions such as clear weather, fog, and night.
-- **Object Tracking:** Tracks detected objects across video frames.
-- **Relative Velocity:** Estimates the relative speed of tracked objects.
-- **Time-to-Collision (TTC):** Estimates potential collision time.
-- **Risk Assessment:** Evaluates road risk using weather-adjusted thresholds.
-- **Bird's-Eye View (BEV):** Provides a top-down representation of the road scene.
+- **Object Detection:** YOLO11x detects vehicles, pedestrians and other road objects.
+- **Depth Estimation:** Depth Anything V2 estimates scene depth in relative or metric mode.
+- **Weather Classification:** EfficientNet-B0 classifies six conditions: clear, overcast, rain, fog, snow and night.
+- **Object Tracking:** ByteTrack-style tracking maintains object identities across frames.
+- **Relative Velocity Estimation:** Estimates the relative speed of tracked objects.
+- **Time-to-Collision (TTC):** Calculates potential collision time using estimated distance and closing speed.
+- **Weather-Adaptive Risk Assessment:** Adjusts risk thresholds according to environmental conditions.
+- **Bird's-Eye View (BEV):** Projects road-scene information into a top-down representation.
 
-## System Pipeline
+## System Architecture
+
+The processing pipeline follows these stages:
 
 1. Video input from a forward-facing camera.
-2. Weather classification.
-3. Object detection.
-4. Object tracking.
-5. Monocular depth estimation.
-6. Relative velocity and TTC estimation.
-7. Weather-adaptive risk assessment.
-8. Visualization of results through an annotated video HUD.
+2. Weather classification and environmental analysis.
+3. Object detection using YOLO11x.
+4. Multi-object tracking using ByteTrack.
+5. Monocular depth estimation using Depth Anything V2.
+6. Relative velocity and TTC calculation.
+7. Weather-adjusted risk assessment.
+8. Visualization through an annotated video HUD.
 
-## Technologies Used
+## Technology Stack
 
-- Python
-- PyTorch
-- OpenCV
-- YOLO11x
-- Depth Anything V2
-- EfficientNet
-- ByteTrack
-- NumPy
-- CUDA
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Deep Learning | PyTorch, TorchVision |
+| Object Detection | YOLO11x |
+| Depth Estimation | Depth Anything V2 |
+| Weather Classification | EfficientNet-B0 |
+| Object Tracking | ByteTrack |
+| Computer Vision | OpenCV |
+| Numerical Processing | NumPy, SciPy |
+| Dashboard | Streamlit |
+| GPU Acceleration | CUDA |
 
-## Project Structure
+## Video Output
 
-```text
-Weather-Adaptive-Road-Mapping/
-│
-├── models/
-├── outputs/
-│   ├── videos/
-│   └── runs/
-├── weights/
-├── research_paper_package/
-├── config.yaml
-├── run.py
-├── pipeline.py
-├── requirements-lock.txt
-├── ENVIRONMENT.md
-└── README.md
-```
+The system generates annotated videos containing:
+
+- Weather classification, FPS, latency and road-risk status.
+- Detected objects with bounding boxes, class labels and tracking IDs.
+- Nearest high-risk object information, including estimated distance, relative speed and TTC.
+- Sensor status and model confidence indicators.
+- Weather-adjusted risk-level visualization.
+
+The exported video includes the perception and risk-assessment HUD without the ego-speed N/A panel.
+
+## Testing and Evaluation
+
+The system has been tested on video sequences representing:
+
+| Condition | Test Videos |
+|---|---|
+| Clear daytime | road.mp4 |
+| Night | night_1.mp4, night_2.mp4 |
+| Fog | fog.mp4, fog_2.mp4 |
+
+Additional model evaluation was performed using held-out weather images and KITTI data for depth and velocity assessment.
+
+- Weather classification accuracy: **82.3%** on 798 held-out images.
+- KITTI closing-speed error: **3.87 m/s**.
+
+*Video demonstrations do not contain ground-truth annotations and are used to evaluate system behaviour rather than establish detection or tracking accuracy.*
 
 ## Running the Project
 
-Install the required dependencies:
+Install dependencies:
 
 ```bash
 pip install -r requirements-lock.txt
@@ -72,34 +87,39 @@ pip install -r requirements-lock.txt
 Run the pipeline on a video:
 
 ```bash
-python run.py --source path/to/video.mp4 --depth-mode metric --strict --output output.mp4
+python run.py --source path/to/video.mp4 --depth-mode metric --strict --output outputs/videos/output.mp4
 ```
 
-## Demo
+Optional run recording:
 
-The project has been tested on video sequences representing:
+```bash
+python run.py --source path/to/video.mp4 --depth-mode metric --strict --record-run --output outputs/videos/output.mp4
+```
 
-- Clear weather
-- Night conditions
-- Foggy conditions
+Launch the Streamlit dashboard:
 
-The output videos display detected and tracked objects, estimated distances, relative velocity, TTC, weather information, and road-risk levels.
+```bash
+streamlit run app.py -- --depth-mode metric
+```
+
+**Note:** Metric depth mode is required for distance, relative velocity, TTC and risk calculations. Strict mode prevents silent fallback to heuristic models when a required model fails to load.
 
 ## Limitations
 
-- Monocular depth estimation provides approximate distance measurements.
-- Relative velocity and TTC estimates depend on tracking and depth accuracy.
-- Performance can vary with lighting, weather, camera conditions, and video resolution.
-- Metric depth accuracy depends on camera calibration and compatibility with the training setup.
+- The system relies on a monocular camera and does not integrate LiDAR, radar or IMU data.
+- Camera calibration is not available, so distance, velocity and TTC values are approximate.
+- Relative velocity estimates can be noisy, resulting in occasional false risk alerts.
+- Lane awareness and reliable identification of oncoming traffic are not implemented.
+- Rain and snow have been evaluated in weather-classification images but not in video demonstrations.
+- Real-time performance depends on GPU availability and video resolution.
 
 ## Future Scope
 
 - Improve distance and velocity estimation through camera calibration.
-- Enhance performance in challenging weather conditions.
-- Integrate additional sensor information.
-- Optimize the pipeline for real-time autonomous driving applications.
+- Integrate LiDAR, radar and additional sensor information.
+- Improve lane detection and oncoming-traffic awareness.
+- Enhance robustness and real-time performance under challenging environmental conditions.
 
 ## License
 
 Developed for academic and educational purposes. Third-party models and datasets remain subject to their respective licenses.
-
