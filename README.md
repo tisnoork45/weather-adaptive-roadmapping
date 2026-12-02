@@ -10,8 +10,6 @@ For every frame the pipeline:
 
 The risk thresholds widen automatically in poor weather. Everything runs in plain Python (no ROS), from a Streamlit dashboard or a command-line tool that exports an annotated video with a head-up display (HUD).
 
-> **Final-year engineering capstone project.** The companion research paper, *"Weather-Aware Monocular Road-Scene Perception with Time-to-Collision Risk Assessment: An Implementation and Evaluation Study"*, documents the evaluation protocols in full. This README summarises the system and states which results are **measured against ground truth** and which are **estimates**.
-
 | | |
 |---|---|
 | **Input** | One forward-facing RGB camera: a video file, a webcam, or a built-in synthetic stream |
