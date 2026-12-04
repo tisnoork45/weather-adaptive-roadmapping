@@ -123,3 +123,10 @@ streamlit run app.py -- --depth-mode metric
 ## License
 
 Developed for academic and educational purposes. Third-party models and datasets remain subject to their respective licenses.
+
+## Contributors
+
+- **Tisnoor Kaur**
+- **Darshpreet Singh**
+- **Yogita**
+- **Samia Sharif**
